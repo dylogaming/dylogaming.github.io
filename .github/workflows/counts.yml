@@ -15,4 +15,4 @@ jobs:
       - run: |
           git config user.name "DYLO Gaming"
           git config user.email "dylogamingofficial@gmail.com"
-          git diff --quiet index.html || { git add counts.json index.html && git commit -m "Refresh community counts" && git push; }
+          git diff --quiet index.html counts.json || { git add counts.json index.html && git commit -m "Refresh community counts" && git push; }

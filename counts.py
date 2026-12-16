@@ -1,9 +1,10 @@
-import json, pathlib, re, sys, time, urllib.request
+import datetime, json, pathlib, re, sys, urllib.request
 
 ROOT = pathlib.Path(__file__).parent
 OUT = ROOT / "counts.json"
 counts = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
 failed = []
+today = datetime.date.today()
 
 
 def get(url, **headers):
@@ -16,16 +17,20 @@ try:
     if not m:
         raise ValueError("subscriber text not found")
     counts["yt"] = m.group(1)
+    counts["yt_ok"] = today.isoformat()
 except Exception as e:
-    failed.append(f"youtube: {e}")
+    failed.append(("yt", f"youtube: {e}"))
 
 try:
     n = json.loads(get("https://discord.com/api/v9/invites/AB65GBxFNT?with_counts=true"))["approximate_member_count"]
     counts["dc"] = f"{n:,}"
+    counts["dc_ok"] = today.isoformat()
 except Exception as e:
-    failed.append(f"discord: {e}")
+    failed.append(("dc", f"discord: {e}"))
 
-counts["at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+# A missed fetch keeps the old number; only a source stale for over 3 days fails the run.
+stale = [k for k, _ in failed if (today - datetime.date.fromisoformat(counts.setdefault(k + "_ok", today.isoformat()))).days > 3]
+counts.pop("at", None)
 OUT.write_text(json.dumps(counts, indent=1), encoding="utf-8")
-print(counts, *failed, sep="\n")
-sys.exit(1 if failed else 0)
+print(counts, *(msg for _, msg in failed), sep="\n")
+sys.exit(1 if stale else 0)
