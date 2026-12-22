@@ -22,7 +22,7 @@
   .hero { position:relative; padding:152px 0 96px; overflow-x:clip; }
   .hero::before { content:""; position:absolute; left:calc(50% + 310px); top:calc(50% + 28px); width:820px; height:820px; translate:-50% -50%;
                   background:radial-gradient(closest-side, rgba(139,92,246,.26), transparent); pointer-events:none; z-index:-1; }
-  .hero .wrap { position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:56px; align-items:center; }
+  .hero .wrap { position:relative; display:grid; grid-template-columns:minmax(0,.62fr) minmax(0,1fr); gap:48px; align-items:center; }
   .hero .mark { width:min(440px, 100%); display:block; }
   .hero h1 { font-size:clamp(18px, 2.2vw, 24px); font-weight:500; color:var(--muted); margin-top:24px; }
   .ctas { display:flex; flex-wrap:wrap; gap:12px; margin-top:36px; }
@@ -33,21 +33,32 @@
   .btn.solid { background:var(--fg); color:var(--bg); }
   .btn.solid:hover { filter:brightness(.92); }
   .btn svg { width:18px; height:18px; flex-shrink:0; fill:currentColor; }
-  .reel { position:relative; height:440px; border-radius:24px; overflow:hidden; user-select:none;
-          -webkit-mask-image:linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
-          mask-image:linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
-  .reel .rows { position:absolute; inset:-40px -80px; display:flex; flex-direction:column; justify-content:center; gap:14px; transform:rotate(-6deg); }
-  .reel .track { display:flex; gap:14px; width:max-content; animation:slide 70s linear infinite; }
-  .reel .track:nth-child(2) { animation-direction:reverse; animation-duration:80s; }
-  .reel .track:nth-child(3) { animation-duration:64s; }
-  .reel .tile { height:120px; width:220px; border-radius:14px; object-fit:cover; background:var(--card); flex-shrink:0; display:block; }
-  .reel .tile.icon { width:120px; border-radius:28px; }
-  .reel::after { content:""; position:absolute; inset:0; pointer-events:none;
-                 background:radial-gradient(circle at 50% 50%, rgba(9,9,12,.82) 0, rgba(9,9,12,.45) 30%, rgba(9,9,12,.1) 62%); }
-  .ue { position:absolute; left:50%; top:50%; width:148px; height:148px; translate:-50% -50%; z-index:1; fill:#fff;
-        filter:drop-shadow(0 10px 40px rgba(0,0,0,.7)); pointer-events:none; }
-  @keyframes slide { to { transform:translateX(-50%); } }
-  @media (prefers-reduced-motion:reduce) { .reel .track { animation:none; } }
+  .ctas .btn svg { width:24px; height:24px; }
+  .reel { min-width:0; user-select:none; }
+  .stage { position:relative; aspect-ratio:16/7.7; overflow:hidden; touch-action:pan-y; cursor:grab;
+           -webkit-mask-image:linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+           mask-image:linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
+  .stage.drag { cursor:grabbing; }
+  .slide { position:absolute; left:50%; top:50%; width:84%; aspect-ratio:16/9; border-radius:18px; overflow:hidden; background:var(--card);
+           transform:translate(-50%, -50%) translateX(calc(var(--d) * 95%)) scale(var(--s)); opacity:var(--o); z-index:var(--z);
+           transition:transform .55s cubic-bezier(.22,.8,.24,1), opacity .55s; -webkit-user-drag:none; }
+  .slide video { display:block; width:100%; height:100%; object-fit:cover; pointer-events:none; }
+  .stage.drag .slide, .slide.jump { transition:none; }
+  .bar { display:flex; align-items:center; justify-content:center; gap:12px; margin-top:16px; }
+  .now { width:280px; text-align:center; font-size:17px; font-weight:600; line-height:44px; white-space:nowrap; }
+  .now:hover { text-decoration:underline; text-underline-offset:4px; }
+  .arrow { width:44px; height:44px; border:0; border-radius:50%; background:var(--card2); color:var(--fg); cursor:pointer; flex-shrink:0;
+           display:grid; place-items:center; transition:transform .15s, filter .15s; }
+  .arrow:hover { filter:brightness(1.4); }
+  .arrow:active { transform:scale(.92); }
+  .arrow svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  .dots { display:flex; justify-content:center; margin-top:8px; }
+  .dots button { width:20px; height:24px; border:0; background:none; cursor:pointer; display:grid; place-items:center; }
+  .dots i { width:7px; height:7px; border-radius:4px; background:#4a4a57; transition:width .3s, background .3s; }
+  .dots button:hover i { background:var(--muted); }
+  .dots [aria-current] i { width:18px; background:var(--accent); }
+  .reel :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  @media (prefers-reduced-motion:reduce) { .slide, .dots i { transition:none; } }
   section { padding:72px 0; }
   h2 { font-size:28px; font-weight:700; letter-spacing:-.02em; margin-bottom:28px; user-select:none; }
   .apps { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:16px; }
@@ -73,15 +84,13 @@
   @media (max-width:900px) {
     .hero .wrap { grid-template-columns:minmax(0,1fr); gap:48px; }
     .hero::before { left:50%; top:auto; bottom:-280px; translate:-50% 0; width:720px; height:720px; }
-    .reel { height:320px; }
-    .ue { width:112px; height:112px; }
   }
   @media (max-width:600px) {
     :root { --gut:16px; }
     .hero { padding:104px 0 64px; }
-    .reel { height:260px; }
-    .reel .tile { height:96px; width:176px; }
-    .reel .tile.icon { width:96px; border-radius:22px; }
+    .stage { margin:0 calc(var(--gut) * -1); }
+    .slide { border-radius:14px; }
+    .now { width:220px; }
     section { padding:56px 0; }
     .app { flex-wrap:wrap; }
     .app .btn { width:100%; justify-content:center; }
@@ -99,15 +108,24 @@
         <img class="mark" src="assets/dylo-mark.png" alt="DYLO Gaming">
         <h1>Unreal Engine and AI development</h1>
         <div class="ctas">
-          <a class="btn solid" href="https://www.fab.com/sellers/DYLO%20Gaming">Shop on Fab</a>
-          <a class="btn" href="#apps">See the apps</a>
+          <a class="btn solid" href="https://www.fab.com/sellers/DYLO%20Gaming">
+            <svg viewBox="0 0 24 24"><path d="M19.9685 10.3752H10.7483L10.5046 11.6247H19.2217L18.8713 13.4111C21.7765 9.36029 22.6495 5.21198 20.7187 3.28117C18.5048 1.06732 13.3757 2.53957 8.82086 6.53462H20.7001L19.9685 10.3752Z"/><path d="M9.39216 17.4159H3.29625L4.39709 11.678C2.08938 15.3651 1.52326 18.961 3.28101 20.7187C5.68866 23.1264 11.5439 21.1745 16.3592 16.3593C16.8659 15.8526 17.3409 15.3343 17.7824 14.8096H9.8952L9.39216 17.4159Z"/><path d="M5.38429 6.53492L8.82086 6.53462C8.42233 6.88441 8.02838 7.25338 7.64081 7.64094C6.34131 8.94043 5.25022 10.3152 4.39709 11.678L5.38429 6.53492Z"/></svg>
+            Shop on Fab
+          </a>
         </div>
       </div>
-      <div class="reel" aria-hidden="true">
-        <div class="rows">
+      <div class="reel" role="region" aria-roledescription="carousel" aria-label="Unreal Assets">
+        <div class="stage">
 {{REEL}}
         </div>
-        <svg class="ue" viewBox="0 0 24 24"><path d="M12 0a12 12 0 1012 12A12 12 0 0012 0zm0 23.52A11.52 11.52 0 1123.52 12 11.52 11.52 0 0112 23.52zm7.13-9.791c-.206.997-1.126 3.557-4.06 4.942l-1.179-1.325-1.988 2a7.338 7.338 0 01-5.804-2.978 2.859 2.859 0 00.65.123c.326.006.678-.114.678-.66v-5.394a.89.89 0 00-1.116-.89c-.92.212-1.656 2.509-1.656 2.509a7.304 7.304 0 012.528-5.597 7.408 7.408 0 013.73-1.721c-1.006.573-1.57 1.507-1.57 2.290 0 1.262.76 1.109.984.923v7.28a1.157 1.157 0 00.148.256 1.075 1.075 0 00.88.445c.76 0 1.747-.868 1.747-.868V9.172c0-.6-.452-1.324-.905-1.572 0 0 .838-.149 1.484.346a5.537 5.537 0 01.387-.425c1.508-1.48 2.929-1.902 4.112-2.112 0 0-2.151 1.69-2.151 3.960 0 1.687.043 5.801.043 5.801.799.771 1.986-.342 3.059-1.441Z"/></svg>
+        <div class="bar">
+          <button class="arrow" type="button" data-go="-1" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <a class="now" href="{{FIRST_URL}}">{{FIRST}}</a>
+          <button class="arrow" type="button" data-go="1" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+        <div class="dots">
+{{DOTS}}
+        </div>
       </div>
     </div>
   </div>
@@ -166,5 +184,89 @@
 </main>
 
 <script src="/chrome.js" data-part="footer"></script>
+<script>
+{
+  const reel = document.querySelector(".reel"), stage = reel.querySelector(".stage"), now = reel.querySelector(".now");
+  const slides = [...stage.children], dots = [...reel.querySelectorAll(".dots button")], n = slides.length;
+  const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  let at = 0, held = false, seen = false, timer = 0;
+  const near = i => ((i - at + n + (n >> 1)) % n) - (n >> 1);
+
+  function place(shift = 0) {
+    slides.forEach((s, i) => {
+      const d = near(i) + shift, a = Math.min(Math.abs(d), 1);
+      s.classList.toggle("jump", Math.abs(d - (s.d ?? d)) > 2);
+      s.d = d;
+      s.style.setProperty("--d", d);
+      s.style.setProperty("--s", 1 - a * .12);
+      s.style.setProperty("--o", Math.abs(d) > 1.6 ? 0 : 1 - a * .55);
+      s.style.setProperty("--z", 9 - Math.round(Math.abs(d)));
+    });
+  }
+  function play() {
+    clearTimeout(timer);
+    slides.forEach((s, i) => { if (i !== at) s.v.pause(); });
+    if (calm || !seen || document.hidden) return slides[at].v.pause();
+    slides[at].v.play().catch(e => { if (e.name === "NotAllowedError") timer = setTimeout(() => held || go(1), 6000); });
+  }
+  function show(i) {
+    at = (i + n) % n;
+    slides.forEach((s, k) => {
+      const v = s.v, close = Math.abs(near(k)) < 3;
+      if (close && !v.poster) v.poster = v.dataset.poster;
+      if (Math.abs(near(k)) < 2 && !v.src && seen && !calm) v.src = v.dataset.src;
+      s.inert = k !== at;
+      dots[k].toggleAttribute("aria-current", k === at);
+    });
+    slides[at].v.currentTime = 0;
+    now.textContent = slides[at].dataset.name;
+    now.href = slides[at].href;
+    place();
+    play();
+  }
+  const go = by => show(at + by);
+
+  slides.forEach((s, i) => {
+    s.v = s.querySelector("video");
+    s.v.addEventListener("ended", () => { if (i === at) held ? s.v.play() : go(1); });
+    dots[i].addEventListener("click", () => show(i));
+  });
+  reel.querySelectorAll(".arrow").forEach(b => b.addEventListener("click", () => go(+b.dataset.go)));
+  reel.addEventListener("keydown", e => {
+    const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (by) { e.preventDefault(); go(by); }
+  });
+  reel.addEventListener("pointerenter", e => { held = e.pointerType === "mouse"; });
+  reel.addEventListener("pointerleave", () => { held = false; });
+
+  let x0 = null, dx = 0;
+  stage.addEventListener("dragstart", e => e.preventDefault());
+  stage.addEventListener("pointerdown", e => { if (e.button === 0) { x0 = e.clientX; dx = 0; } });
+  addEventListener("pointermove", e => {
+    if (x0 === null) return;
+    dx = e.clientX - x0;
+    if (Math.abs(dx) > 6) { stage.classList.add("drag"); place(Math.max(-1, Math.min(1, dx / (stage.clientWidth * .8)))); }
+  });
+  const drop = e => {
+    if (x0 === null) return;
+    x0 = null;
+    if (!stage.classList.contains("drag")) return;
+    stage.classList.remove("drag");
+    Math.abs(dx) > 50 && e.type === "pointerup" ? go(dx < 0 ? 1 : -1) : place();
+  };
+  addEventListener("pointerup", drop);
+  addEventListener("pointercancel", drop);
+  stage.addEventListener("click", e => {
+    if (Math.abs(dx) > 6) return e.preventDefault();
+    if (e.target.closest(".slide")) return;
+    const r = stage.getBoundingClientRect(), f = (e.clientX - r.left) / r.width;
+    if (f < .08) go(-1); else if (f > .92) go(1);
+  });
+
+  document.addEventListener("visibilitychange", play);
+  new IntersectionObserver(([e]) => { const first = !seen && e.isIntersecting; seen = e.isIntersecting; first ? show(at) : play(); }, { threshold: .3 }).observe(stage);
+  show(0);
+}
+</script>
 </body>
 </html>

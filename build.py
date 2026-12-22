@@ -1,4 +1,4 @@
-import html, json, pathlib
+import hashlib, html, json, pathlib
 
 ROOT = pathlib.Path(__file__).parent
 items = json.loads((ROOT / "assets" / "fab" / "items.json").read_text(encoding="utf-8"))
@@ -11,21 +11,26 @@ cards = "\n".join(
     for i in items
 )
 
-APPS = {"tts": "icon.png", "video": "assets/dylo-video.png"}
-SLOTS = [(("tts", 2),), (), (("video", 5),)]
+OUT = ROOT / "assets" / "trailers"
+trailers = json.loads((ROOT / "trailers.json").read_text(encoding="utf-8"))
 
 
-def row(n):
-    tiles = [f'<img class="tile" src="{i["img"]}" alt="">' for i in items[n::3]]
-    for app, at in SLOTS[n]:
-        tiles.insert(at, f'<img class="tile icon" src="{APPS[app]}" alt="">')
-    return '          <div class="track">' + "".join(tiles * 2) + "</div>"
+def asset(name):
+    return f"assets/trailers/{name}?v={hashlib.sha1((OUT / name).read_bytes()).hexdigest()[:8]}"
 
 
-reel = "\n".join(row(n) for n in range(3))
+reel, dots = [], []
+for n, t in enumerate(trailers):
+    item = next(i for i in items if i["uid"].startswith(t["uid"]))
+    name, url = html.escape(item["title"]), f'https://www.fab.com/listings/{item["uid"]}'
+    if n == 0:
+        first, first_url = name, url
+    poster = "poster" if n == 0 else "data-poster"
+    reel.append(f'''          <a class="slide" href="{url}" data-name="{name}" aria-label="{name}" draggable="false" style="--d:{n};--s:{1 if n == 0 else .88};--o:{0 if n > 1 else 1 - n * .55};--z:{9 - min(n, 8)}"><video muted playsinline preload="none" {poster}="{asset(t["uid"] + ".webp")}" data-src="{asset(t["uid"] + ".mp4")}"></video></a>''')
+    dots.append(f'          <button type="button" aria-label="{name}"><i></i></button>')
 
 page = (ROOT / "template.html").read_text(encoding="utf-8")
 counts = json.loads((ROOT / "counts.json").read_text(encoding="utf-8"))
-page = page.replace("{{CARDS}}", cards).replace("{{REEL}}", reel).replace("{{YT}}", counts["yt"]).replace("{{DC}}", counts["dc"])
+page = page.replace("{{CARDS}}", cards).replace("{{REEL}}", "\n".join(reel)).replace("{{DOTS}}", "\n".join(dots)).replace("{{FIRST}}", first).replace("{{FIRST_URL}}", first_url).replace("{{YT}}", counts["yt"]).replace("{{DC}}", counts["dc"])
 (ROOT / "index.html").write_text(page, encoding="utf-8")
 print("index.html", len(page), "bytes,", len(items), "cards")

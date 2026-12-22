@@ -1,0 +1,15 @@
+[
+  {"uid": "a754fbb8", "src": "LevelDecoratorDocs/video/LevelDecorator_Demo_ChillStep.mp4", "start": 152, "len": 15, "speed": 1.6, "crop": [0, 0.068, 0.76]},
+  {"uid": "0345fb46", "src": "AnimPreviewerDocs/video/AnimationPreviewer_Demo_silent.mp4", "start": 35.5, "len": 9, "crop": [0.05, 0, 0.75]},
+  {"uid": "37a7d599", "src": "yt:hcc8zbIQZhI", "start": 16.5, "len": 11},
+  {"uid": "9903cb7f", "src": "yt:S5WQTNZrQSc", "start": 68.5, "len": 10, "crop": [0.02, 0, 0.95]},
+  {"uid": "b2a083c1", "src": "yt:BtIje1YFz7c", "start": 22, "len": 11.3, "crop": [0.07, 0.035, 0.93]},
+  {"uid": "340335dd", "src": "yt:ak5JgN06Rr0", "start": 3.6, "len": 6.1, "crop": [0.02, 0.04, 0.92]},
+  {"uid": "ee988eeb", "src": "yt:KN0HW8m4YyU", "start": 77.5, "len": 8, "crop": [0.05, 0.07, 0.46]},
+  {"uid": "e6b4ed95", "src": "yt:TKFlZEIi8Xg", "start": 9.4, "len": 4.8, "speed": 0.8, "crop": [0, 0.07, 0.6]},
+  {"uid": "0d1d783c", "src": "yt:pTFRfaibjYo", "start": 13.3, "len": 9.8, "crop": [0.07, 0.035, 0.93]},
+  {"uid": "fee35669", "src": "yt:6mk5tPBL8Wo", "start": 125, "len": 14, "speed": 1.3, "crop": [0.035, 0.035, 0.93]},
+  {"uid": "3557d032", "src": "yt:FAmlmILiRJI", "start": 31.1, "len": 7, "crop": [0, 0.2, 0.6]},
+  {"uid": "aaec1767", "src": "yt:1MgE2VdlNBc", "start": 60, "len": 10, "crop": [0.5, 0.06, 0.5]},
+  {"uid": "a3628c71", "src": "yt:0Q0Lugvd-Ts", "start": 113.6, "len": 7, "crop": [0.18, 0.225, 0.49]}
+]
