@@ -43,22 +43,58 @@
            transform:translate(-50%, -50%) translateX(calc(var(--d) * 95%)) scale(var(--s)); opacity:var(--o); z-index:var(--z);
            transition:transform .55s cubic-bezier(.22,.8,.24,1), opacity .55s; -webkit-user-drag:none; }
   .slide video { display:block; width:100%; height:100%; object-fit:cover; pointer-events:none; }
+  .wall { width:100%; height:100%; aspect-ratio:auto; border-radius:0; background:none;
+          transform:translate(-50%, -50%) translateX(calc(var(--d) * 80%)) scale(var(--s)); }
+  .wall .rows { position:absolute; inset:-40px -80px; display:flex; flex-direction:column; justify-content:center; gap:14px; transform:rotate(-6deg); }
+  .wall .track { display:flex; gap:14px; width:max-content; animation:slide 70s linear infinite; }
+  .wall .track:nth-child(2) { animation-direction:reverse; animation-duration:80s; }
+  .wall .track:nth-child(3) { animation-duration:64s; }
+  .wall[inert] .track, .wall.stop .track { animation-play-state:paused; }
+  .wall .tile { height:120px; width:220px; border-radius:14px; object-fit:cover; background:var(--card); flex-shrink:0; display:block; -webkit-user-drag:none; }
+  .wall .tile.icon { width:120px; border-radius:28px; }
+  .wall::after { content:""; position:absolute; inset:0; pointer-events:none;
+                 background:radial-gradient(circle at 50% 50%, rgba(9,9,12,.82) 0, rgba(9,9,12,.45) 30%, rgba(9,9,12,.1) 62%); }
+  .ue { position:absolute; left:50%; top:50%; width:148px; height:148px; translate:-50% -50%; z-index:1; fill:#fff;
+        filter:drop-shadow(0 10px 40px rgba(0,0,0,.7)); pointer-events:none; }
+  @keyframes slide { to { transform:translateX(-50%); } }
+  .ctl { position:absolute; left:50%; top:50%; width:84%; aspect-ratio:16/9; max-height:100%; translate:-50% -50%; z-index:20; border-radius:18px; overflow:hidden; }
+  .ctl button { border:0; background:none; color:#fff; cursor:pointer; }
+  .hit { position:absolute; inset:0; width:100%; display:grid; place-items:center; border-radius:18px; }
+  .hit svg { width:64px; height:64px; fill:currentColor; stroke:currentColor; stroke-width:2; stroke-linejoin:round; filter:drop-shadow(0 2px 10px rgba(0,0,0,.7)); opacity:0; transition:opacity .2s; }
+  .ctl.paused:not(.still) .hit svg { opacity:1; }
+  .stage.drag .hit { cursor:grabbing; }
+  .ctl::after { content:""; position:absolute; inset:auto 0 0; height:72px; background:linear-gradient(transparent, rgba(9,9,12,.65)); pointer-events:none; opacity:0; transition:opacity .2s; }
+  .lock { position:absolute; right:12px; top:12px; width:44px; height:44px; display:grid; place-items:center; opacity:0; transition:opacity .2s, transform .15s; }
+  .lock[aria-pressed=true] rect { fill:currentColor; }
+  .lock:active { transform:scale(.92); }
+  .lock svg { width:24px; height:24px; filter:drop-shadow(0 1px 5px rgba(0,0,0,.9)); fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
+  .lock .shut, .lock[aria-pressed=true] .open { display:none; }
+  .lock[aria-pressed=true] .shut { display:inline; }
+  .seek { --p:0; position:absolute; left:16px; bottom:4px; z-index:1; width:calc(100% - 32px); height:28px; margin:0; -webkit-appearance:none; appearance:none; background:none;
+          cursor:pointer; touch-action:none; opacity:0; transition:opacity .2s; }
+  .seek::-webkit-slider-runnable-track { height:6px; border-radius:3px; background:linear-gradient(90deg, var(--accent) calc(var(--p) * 100%), rgba(255,255,255,.35) 0); }
+  .seek::-moz-range-track { height:6px; border-radius:3px; background:linear-gradient(90deg, var(--accent) calc(var(--p) * 100%), rgba(255,255,255,.35) 0); }
+  .seek::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; margin-top:-4px; border-radius:50%; background:#fff; }
+  .seek::-moz-range-thumb { width:14px; height:14px; border:0; border-radius:50%; background:#fff; }
+  .ctl:hover .seek, .ctl:hover .lock, .ctl:hover::after, .ctl.paused .seek, .ctl.paused::after, .seek:focus-visible, .lock:focus-visible, .lock[aria-pressed=true] { opacity:1; }
+  @media (hover:none) { .seek, .lock, .ctl::after { opacity:1; } }
+  .ctl.still .seek, .ctl.still::after { display:none; }
   .stage.drag .slide, .slide.jump { transition:none; }
   .bar { display:flex; align-items:center; justify-content:center; gap:12px; margin-top:16px; }
   .now { width:280px; text-align:center; font-size:17px; font-weight:600; line-height:44px; white-space:nowrap; }
   .now:hover { text-decoration:underline; text-underline-offset:4px; }
-  .arrow { width:44px; height:44px; border:0; border-radius:50%; background:var(--card2); color:var(--fg); cursor:pointer; flex-shrink:0;
-           display:grid; place-items:center; transition:transform .15s, filter .15s; }
-  .arrow:hover { filter:brightness(1.4); }
+  .arrow { width:44px; height:44px; border:0; background:none; color:var(--muted); cursor:pointer; flex-shrink:0;
+           display:grid; place-items:center; transition:transform .15s, color .15s; }
+  .arrow:hover { color:var(--fg); }
   .arrow:active { transform:scale(.92); }
-  .arrow svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  .arrow svg { width:28px; height:28px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
   .dots { display:flex; justify-content:center; margin-top:8px; }
   .dots button { width:20px; height:24px; border:0; background:none; cursor:pointer; display:grid; place-items:center; }
   .dots i { width:7px; height:7px; border-radius:4px; background:#4a4a57; transition:width .3s, background .3s; }
   .dots button:hover i { background:var(--muted); }
   .dots [aria-current] i { width:18px; background:var(--accent); }
   .reel :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-  @media (prefers-reduced-motion:reduce) { .slide, .dots i { transition:none; } }
+  @media (prefers-reduced-motion:reduce) { .slide, .dots i { transition:none; } .wall .track { animation:none; } }
   section { padding:72px 0; }
   h2 { font-size:28px; font-weight:700; letter-spacing:-.02em; margin-bottom:28px; user-select:none; }
   .apps { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:16px; }
@@ -90,6 +126,11 @@
     .hero { padding:104px 0 64px; }
     .stage { margin:0 calc(var(--gut) * -1); }
     .slide { border-radius:14px; }
+    .ctl, .hit { border-radius:14px; }
+    .wall { border-radius:0; }
+    .wall .tile { height:96px; width:176px; }
+    .wall .tile.icon { width:96px; border-radius:22px; }
+    .ue { width:112px; height:112px; }
     .bar { gap:4px; }
     .now { width:auto; flex:1; min-width:0; font-size:15px; }
     section { padding:56px 0; }
@@ -117,26 +158,40 @@
       </div>
       <div class="reel" role="region" aria-roledescription="carousel" aria-label="Unreal Assets">
         <div class="stage">
-          <a class="slide" href="https://www.fab.com/listings/a754fbb8-437a-42df-8ce7-177990b54237" data-name="Level Decorator" aria-label="Level Decorator" draggable="false" style="--d:0;--s:1;--o:1.0;--z:9"><video muted playsinline preload="none" poster="assets/trailers/a754fbb8.webp?v=48b18cf8" data-src="assets/trailers/a754fbb8.mp4?v=3569c61b"></video></a>
-          <a class="slide" href="https://www.fab.com/listings/0345fb46-5b68-4645-8034-1a2ec600895b" data-name="Animation Previewer" aria-label="Animation Previewer" draggable="false" style="--d:1;--s:0.88;--o:0.44999999999999996;--z:8"><video muted playsinline preload="none" data-poster="assets/trailers/0345fb46.webp?v=c215c27f" data-src="assets/trailers/0345fb46.mp4?v=572600a6"></video></a>
-          <a class="slide" href="https://www.fab.com/listings/37a7d599-4248-4491-9b0e-429e6875c1fc" data-name="DYLO TTS" aria-label="DYLO TTS" draggable="false" style="--d:2;--s:0.88;--o:0;--z:7"><video muted playsinline preload="none" data-poster="assets/trailers/37a7d599.webp?v=3da01dce" data-src="assets/trailers/37a7d599.mp4?v=fe03be20"></video></a>
-          <a class="slide" href="https://www.fab.com/listings/9903cb7f-5291-437e-b663-99e533d6a27f" data-name="Footstep Sound Component" aria-label="Footstep Sound Component" draggable="false" style="--d:3;--s:0.88;--o:0;--z:6"><video muted playsinline preload="none" data-poster="assets/trailers/9903cb7f.webp?v=f6e20579" data-src="assets/trailers/9903cb7f.mp4?v=e22d4a7b"></video></a>
-          <a class="slide" href="https://www.fab.com/listings/b2a083c1-59c3-49df-8ee8-f56d72fdb004" data-name="Combat Component" aria-label="Combat Component" draggable="false" style="--d:4;--s:0.88;--o:0;--z:5"><video muted playsinline preload="none" data-poster="assets/trailers/b2a083c1.webp?v=e422970f" data-src="assets/trailers/b2a083c1.mp4?v=ca35bda5"></video></a>
-          <a class="slide" href="https://www.fab.com/listings/340335dd-aece-4e31-bc5d-8736a5fc4c3f" data-name="Dialogue Component" aria-label="Dialogue Component" draggable="false" style="--d:5;--s:0.88;--o:0;--z:4"><video muted playsinline preload="none" data-poster="assets/trailers/340335dd.webp?v=c6f7d2e0" data-src="assets/trailers/340335dd.mp4?v=42935be2"></video></a>
-          <a class="slide" href="https://www.fab.com/listings/ee988eeb-5cc7-41e4-8c86-a8db1ac7bb1f" data-name="Animation Editor" aria-label="Animation Editor" draggable="false" style="--d:6;--s:0.88;--o:0;--z:3"><video muted playsinline preload="none" data-poster="assets/trailers/ee988eeb.webp?v=91e84464" data-src="assets/trailers/ee988eeb.mp4?v=4329b104"></video></a>
-          <a class="slide" href="https://www.fab.com/listings/e6b4ed95-32d1-40ca-9228-f5e974c46854" data-name="Level Designer" aria-label="Level Designer" draggable="false" style="--d:7;--s:0.88;--o:0;--z:2"><video muted playsinline preload="none" data-poster="assets/trailers/e6b4ed95.webp?v=e1600f1f" data-src="assets/trailers/e6b4ed95.mp4?v=72bb0054"></video></a>
-          <a class="slide" href="https://www.fab.com/listings/0d1d783c-811f-41bf-91c2-d309137cbd04" data-name="The Immersive Template" aria-label="The Immersive Template" draggable="false" style="--d:8;--s:0.88;--o:0;--z:1"><video muted playsinline preload="none" data-poster="assets/trailers/0d1d783c.webp?v=c5d13e07" data-src="assets/trailers/0d1d783c.mp4?v=7c2acb57"></video></a>
-          <a class="slide" href="https://www.fab.com/listings/fee35669-ade2-43d6-b74c-f8df09691d23" data-name="HUD Component" aria-label="HUD Component" draggable="false" style="--d:9;--s:0.88;--o:0;--z:1"><video muted playsinline preload="none" data-poster="assets/trailers/fee35669.webp?v=85b54914" data-src="assets/trailers/fee35669.mp4?v=cc96d697"></video></a>
-          <a class="slide" href="https://www.fab.com/listings/3557d032-b313-4bcc-b4af-eea70710c461" data-name="Particle Previewer" aria-label="Particle Previewer" draggable="false" style="--d:10;--s:0.88;--o:0;--z:1"><video muted playsinline preload="none" data-poster="assets/trailers/3557d032.webp?v=c03a3119" data-src="assets/trailers/3557d032.mp4?v=164b4d1c"></video></a>
-          <a class="slide" href="https://www.fab.com/listings/aaec1767-3cbe-44bb-a2bc-348f9799b74d" data-name="Dialogue Component Editor" aria-label="Dialogue Component Editor" draggable="false" style="--d:11;--s:0.88;--o:0;--z:1"><video muted playsinline preload="none" data-poster="assets/trailers/aaec1767.webp?v=3f420aad" data-src="assets/trailers/aaec1767.mp4?v=07fc07bf"></video></a>
-          <a class="slide" href="https://www.fab.com/listings/a3628c71-e1a9-4837-9077-0b1ac576f0e9" data-name="AI Behavior Toolkit Helper" aria-label="AI Behavior Toolkit Helper" draggable="false" style="--d:12;--s:0.88;--o:0;--z:1"><video muted playsinline preload="none" data-poster="assets/trailers/a3628c71.webp?v=8999ecc1" data-src="assets/trailers/a3628c71.mp4?v=057847f1"></video></a>
+          <div class="slide wall" data-href="https://www.fab.com/sellers/DYLO%20Gaming" data-name="Unreal Assets" style="--d:0;--s:1;--o:1;--z:9">
+            <div class="rows">
+              <div class="track"><img class="tile" src="assets/fab/340335dd.webp" alt="" draggable="false"><img class="tile" src="assets/fab/e6b4ed95.webp" alt="" draggable="false"><img class="tile icon" src="icon.png" alt="" draggable="false"><img class="tile" src="assets/fab/0d1d783c.webp" alt="" draggable="false"><img class="tile" src="assets/fab/aaec1767.webp" alt="" draggable="false"><img class="tile" src="assets/fab/a754fbb8.webp" alt="" draggable="false"><img class="tile" src="assets/fab/64a0526b.webp" alt="" draggable="false"><img class="tile" src="assets/fab/bd984dc2.webp" alt="" draggable="false"><img class="tile" src="assets/fab/340335dd.webp" alt="" draggable="false"><img class="tile" src="assets/fab/e6b4ed95.webp" alt="" draggable="false"><img class="tile icon" src="icon.png" alt="" draggable="false"><img class="tile" src="assets/fab/0d1d783c.webp" alt="" draggable="false"><img class="tile" src="assets/fab/aaec1767.webp" alt="" draggable="false"><img class="tile" src="assets/fab/a754fbb8.webp" alt="" draggable="false"><img class="tile" src="assets/fab/64a0526b.webp" alt="" draggable="false"><img class="tile" src="assets/fab/bd984dc2.webp" alt="" draggable="false"></div>
+              <div class="track"><img class="tile" src="assets/fab/9903cb7f.webp" alt="" draggable="false"><img class="tile" src="assets/fab/fee35669.webp" alt="" draggable="false"><img class="tile" src="assets/fab/b99d76db.webp" alt="" draggable="false"><img class="tile" src="assets/fab/d7359a2a.webp" alt="" draggable="false"><img class="tile" src="assets/fab/ee988eeb.webp" alt="" draggable="false"><img class="tile" src="assets/fab/a3327f32.webp" alt="" draggable="false"><img class="tile" src="assets/fab/37a7d599.webp" alt="" draggable="false"><img class="tile" src="assets/fab/9903cb7f.webp" alt="" draggable="false"><img class="tile" src="assets/fab/fee35669.webp" alt="" draggable="false"><img class="tile" src="assets/fab/b99d76db.webp" alt="" draggable="false"><img class="tile" src="assets/fab/d7359a2a.webp" alt="" draggable="false"><img class="tile" src="assets/fab/ee988eeb.webp" alt="" draggable="false"><img class="tile" src="assets/fab/a3327f32.webp" alt="" draggable="false"><img class="tile" src="assets/fab/37a7d599.webp" alt="" draggable="false"></div>
+              <div class="track"><img class="tile" src="assets/fab/b2a083c1.webp" alt="" draggable="false"><img class="tile" src="assets/fab/a3628c71.webp" alt="" draggable="false"><img class="tile" src="assets/fab/0345fb46.webp" alt="" draggable="false"><img class="tile" src="assets/fab/3557d032.webp" alt="" draggable="false"><img class="tile" src="assets/fab/c9e11a67.webp" alt="" draggable="false"><img class="tile icon" src="assets/dylo-video.png" alt="" draggable="false"><img class="tile" src="assets/fab/bf7d4737.webp" alt="" draggable="false"><img class="tile" src="assets/fab/b2a083c1.webp" alt="" draggable="false"><img class="tile" src="assets/fab/a3628c71.webp" alt="" draggable="false"><img class="tile" src="assets/fab/0345fb46.webp" alt="" draggable="false"><img class="tile" src="assets/fab/3557d032.webp" alt="" draggable="false"><img class="tile" src="assets/fab/c9e11a67.webp" alt="" draggable="false"><img class="tile icon" src="assets/dylo-video.png" alt="" draggable="false"><img class="tile" src="assets/fab/bf7d4737.webp" alt="" draggable="false"></div>
+            </div>
+            <svg class="ue" viewBox="0 0 24 24"><path d="M12 0a12 12 0 1012 12A12 12 0 0012 0zm0 23.52A11.52 11.52 0 1123.52 12 11.52 11.52 0 0112 23.52zm7.13-9.791c-.206.997-1.126 3.557-4.06 4.942l-1.179-1.325-1.988 2a7.338 7.338 0 01-5.804-2.978 2.859 2.859 0 00.65.123c.326.006.678-.114.678-.66v-5.394a.89.89 0 00-1.116-.89c-.92.212-1.656 2.509-1.656 2.509a7.304 7.304 0 012.528-5.597 7.408 7.408 0 013.73-1.721c-1.006.573-1.57 1.507-1.57 2.290 0 1.262.76 1.109.984.923v7.28a1.157 1.157 0 00.148.256 1.075 1.075 0 00.88.445c.76 0 1.747-.868 1.747-.868V9.172c0-.6-.452-1.324-.905-1.572 0 0 .838-.149 1.484.346a5.537 5.537 0 01.387-.425c1.508-1.48 2.929-1.902 4.112-2.112 0 0-2.151 1.69-2.151 3.960 0 1.687.043 5.801.043 5.801.799.771 1.986-.342 3.059-1.441Z"/></svg>
+          </div>
+          <div class="slide" data-href="https://www.fab.com/listings/a754fbb8-437a-42df-8ce7-177990b54237" data-name="Level Decorator" style="--d:1;--s:.88;--o:0;--z:8"><video muted playsinline preload="none" data-poster="assets/trailers/a754fbb8.webp?v=48b18cf8" data-src="assets/trailers/a754fbb8.mp4?v=3569c61b"></video></div>
+          <div class="slide" data-href="https://www.fab.com/listings/0345fb46-5b68-4645-8034-1a2ec600895b" data-name="Animation Previewer" style="--d:2;--s:.88;--o:0;--z:7"><video muted playsinline preload="none" data-poster="assets/trailers/0345fb46.webp?v=c215c27f" data-src="assets/trailers/0345fb46.mp4?v=572600a6"></video></div>
+          <div class="slide" data-href="https://www.fab.com/listings/37a7d599-4248-4491-9b0e-429e6875c1fc" data-name="DYLO TTS" style="--d:3;--s:.88;--o:0;--z:6"><video muted playsinline preload="none" data-poster="assets/trailers/37a7d599.webp?v=3da01dce" data-src="assets/trailers/37a7d599.mp4?v=fe03be20"></video></div>
+          <div class="slide" data-href="https://www.fab.com/listings/9903cb7f-5291-437e-b663-99e533d6a27f" data-name="Footstep Sound Component" style="--d:4;--s:.88;--o:0;--z:5"><video muted playsinline preload="none" data-poster="assets/trailers/9903cb7f.webp?v=f6e20579" data-src="assets/trailers/9903cb7f.mp4?v=e22d4a7b"></video></div>
+          <div class="slide" data-href="https://www.fab.com/listings/b2a083c1-59c3-49df-8ee8-f56d72fdb004" data-name="Combat Component" style="--d:5;--s:.88;--o:0;--z:4"><video muted playsinline preload="none" data-poster="assets/trailers/b2a083c1.webp?v=e422970f" data-src="assets/trailers/b2a083c1.mp4?v=ca35bda5"></video></div>
+          <div class="slide" data-href="https://www.fab.com/listings/340335dd-aece-4e31-bc5d-8736a5fc4c3f" data-name="Dialogue Component" style="--d:6;--s:.88;--o:0;--z:3"><video muted playsinline preload="none" data-poster="assets/trailers/340335dd.webp?v=c6f7d2e0" data-src="assets/trailers/340335dd.mp4?v=42935be2"></video></div>
+          <div class="slide" data-href="https://www.fab.com/listings/ee988eeb-5cc7-41e4-8c86-a8db1ac7bb1f" data-name="Animation Editor" style="--d:7;--s:.88;--o:0;--z:2"><video muted playsinline preload="none" data-poster="assets/trailers/ee988eeb.webp?v=91e84464" data-src="assets/trailers/ee988eeb.mp4?v=4329b104"></video></div>
+          <div class="slide" data-href="https://www.fab.com/listings/e6b4ed95-32d1-40ca-9228-f5e974c46854" data-name="Level Designer" style="--d:8;--s:.88;--o:0;--z:1"><video muted playsinline preload="none" data-poster="assets/trailers/e6b4ed95.webp?v=e1600f1f" data-src="assets/trailers/e6b4ed95.mp4?v=72bb0054"></video></div>
+          <div class="slide" data-href="https://www.fab.com/listings/0d1d783c-811f-41bf-91c2-d309137cbd04" data-name="The Immersive Template" style="--d:9;--s:.88;--o:0;--z:1"><video muted playsinline preload="none" data-poster="assets/trailers/0d1d783c.webp?v=c5d13e07" data-src="assets/trailers/0d1d783c.mp4?v=7c2acb57"></video></div>
+          <div class="slide" data-href="https://www.fab.com/listings/fee35669-ade2-43d6-b74c-f8df09691d23" data-name="HUD Component" style="--d:10;--s:.88;--o:0;--z:1"><video muted playsinline preload="none" data-poster="assets/trailers/fee35669.webp?v=85b54914" data-src="assets/trailers/fee35669.mp4?v=cc96d697"></video></div>
+          <div class="slide" data-href="https://www.fab.com/listings/3557d032-b313-4bcc-b4af-eea70710c461" data-name="Particle Previewer" style="--d:11;--s:.88;--o:0;--z:1"><video muted playsinline preload="none" data-poster="assets/trailers/3557d032.webp?v=c03a3119" data-src="assets/trailers/3557d032.mp4?v=164b4d1c"></video></div>
+          <div class="slide" data-href="https://www.fab.com/listings/aaec1767-3cbe-44bb-a2bc-348f9799b74d" data-name="Dialogue Component Editor" style="--d:12;--s:.88;--o:0;--z:1"><video muted playsinline preload="none" data-poster="assets/trailers/aaec1767.webp?v=3f420aad" data-src="assets/trailers/aaec1767.mp4?v=07fc07bf"></video></div>
+          <div class="slide" data-href="https://www.fab.com/listings/a3628c71-e1a9-4837-9077-0b1ac576f0e9" data-name="AI Behavior Toolkit Helper" style="--d:13;--s:.88;--o:0;--z:1"><video muted playsinline preload="none" data-poster="assets/trailers/a3628c71.webp?v=8999ecc1" data-src="assets/trailers/a3628c71.mp4?v=057847f1"></video></div>
+          <div class="ctl">
+            <button class="hit" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
+            <button class="lock" type="button" aria-label="Lock" title="Lock" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path class="open" d="M8 11V7.500a4 4 0 017.600-1.700"/><path class="shut" d="M8 11V7.500a4 4 0 018 0V11"/></svg></button>
+            <input class="seek" type="range" min="0" max="1" step="any" value="0" aria-label="Seek">
+          </div>
         </div>
         <div class="bar">
           <button class="arrow" type="button" data-go="-1" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-          <a class="now" href="https://www.fab.com/listings/a754fbb8-437a-42df-8ce7-177990b54237">Level Decorator</a>
+          <a class="now" href="https://www.fab.com/sellers/DYLO%20Gaming">Unreal Assets</a>
           <button class="arrow" type="button" data-go="1" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
         </div>
         <div class="dots">
+          <button type="button" aria-label="Unreal Assets"><i></i></button>
           <button type="button" aria-label="Level Decorator"><i></i></button>
           <button type="button" aria-label="Animation Previewer"><i></i></button>
           <button type="button" aria-label="DYLO TTS"><i></i></button>
@@ -291,40 +346,61 @@
 <script>
 {
   const reel = document.querySelector(".reel"), stage = reel.querySelector(".stage"), now = reel.querySelector(".now");
-  const slides = [...stage.children], dots = [...reel.querySelectorAll(".dots button")], n = slides.length;
+  const slides = [...stage.querySelectorAll(".slide")], dots = [...reel.querySelectorAll(".dots button")], n = slides.length;
   const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
-  let at = 0, held = false, seen = false, timer = 0;
+  const ctl = stage.querySelector(".ctl"), hit = ctl.querySelector(".hit"), lock = ctl.querySelector(".lock"), seek = ctl.querySelector(".seek");
+  let at = 0, held = false, seen = false, timer = 0, paused = calm, locked = false, scrub = false, frame = 0;
+  const stay = () => held || locked;
+  const later = ms => { timer = setTimeout(() => stay() ? later(1000) : go(1), ms); };
   const near = i => ((i - at + n + (n >> 1)) % n) - (n >> 1);
 
   function place(shift = 0) {
+    const wall = Math.min(Math.abs(near(0) + shift), 1);
     slides.forEach((s, i) => {
       const d = near(i) + shift, a = Math.min(Math.abs(d), 1);
       s.classList.toggle("jump", Math.abs(d - (s.d ?? d)) > 2);
       s.d = d;
       s.style.setProperty("--d", d);
       s.style.setProperty("--s", 1 - a * .12);
-      s.style.setProperty("--o", Math.abs(d) > 1.6 ? 0 : 1 - a * .55);
+      s.style.setProperty("--o", Math.abs(d) > 1.6 ? 0 : (1 - a * .55) * (i ? wall : 1));
       s.style.setProperty("--z", 9 - Math.round(Math.abs(d)));
     });
   }
   function play() {
     clearTimeout(timer);
-    slides.forEach((s, i) => { if (i !== at) s.v.pause(); });
-    if (calm || !seen || document.hidden) return slides[at].v.pause();
-    slides[at].v.play().catch(e => { if (e.name === "NotAllowedError") timer = setTimeout(() => held || go(1), 6000); });
+    slides.forEach((s, i) => { if (i !== at) s.v?.pause(); });
+    const v = slides[at].v;
+    ctl.classList.toggle("paused", paused);
+    ctl.classList.toggle("still", !v);
+    slides[at].classList.toggle("stop", paused);
+    hit.setAttribute("aria-label", paused ? "Play" : "Pause");
+    cancelAnimationFrame(frame);
+    tick();
+    if (paused || scrub || !seen || document.hidden) return v?.pause();
+    if (!v) return later(8000);
+    if (!v.src) v.src = v.dataset.src;
+    v.play().catch(e => { if (e.name === "NotAllowedError") later(6000); });
+  }
+  function tick() {
+    const v = slides[at].v;
+    if (!v) return;
+    if (!scrub) seek.value = v.duration ? v.currentTime / v.duration : 0;
+    seek.style.setProperty("--p", seek.value);
+    frame = requestAnimationFrame(tick);
   }
   function show(i) {
     at = (i + n) % n;
+    paused = calm;
     slides.forEach((s, k) => {
       const v = s.v, close = Math.abs(near(k)) < 3;
-      if (close && !v.poster) v.poster = v.dataset.poster;
-      if (Math.abs(near(k)) < 2 && !v.src && seen && !calm) v.src = v.dataset.src;
+      if (v && close && !v.poster) v.poster = v.dataset.poster;
+      if (v && Math.abs(near(k)) < 2 && !v.src && seen && !calm) v.src = v.dataset.src;
       s.inert = k !== at;
       dots[k].toggleAttribute("aria-current", k === at);
     });
-    slides[at].v.currentTime = 0;
+    if (slides[at].v) slides[at].v.currentTime = 0;
     now.textContent = slides[at].dataset.name;
-    now.href = slides[at].href;
+    now.href = slides[at].dataset.href;
     place();
     play();
   }
@@ -332,11 +408,25 @@
 
   slides.forEach((s, i) => {
     s.v = s.querySelector("video");
-    s.v.addEventListener("ended", () => { if (i === at) held ? s.v.play() : go(1); });
+    s.v?.addEventListener("ended", () => { if (i === at && !scrub) stay() ? s.v.play() : go(1); });
     dots[i].addEventListener("click", () => show(i));
   });
   reel.querySelectorAll(".arrow").forEach(b => b.addEventListener("click", () => go(+b.dataset.go)));
+  lock.addEventListener("click", () => {
+    locked = !locked;
+    lock.setAttribute("aria-pressed", locked);
+  });
+  const toggle = () => { paused = !paused; play(); };
+  seek.addEventListener("pointerdown", e => e.stopPropagation());
+  seek.addEventListener("input", () => {
+    const v = slides[at].v;
+    if (!v.src) v.src = v.dataset.src;
+    if (!scrub) { scrub = true; v.pause(); }
+    if (v.duration) v.currentTime = Math.min(seek.value * v.duration, v.duration - .05);
+  });
+  seek.addEventListener("change", () => { scrub = false; play(); });
   reel.addEventListener("keydown", e => {
+    if (e.target === seek) return;
     const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
     if (by) { e.preventDefault(); go(by); }
   });
@@ -362,7 +452,8 @@
   addEventListener("pointercancel", drop);
   stage.addEventListener("click", e => {
     if (Math.abs(dx) > 6) return e.preventDefault();
-    if (e.target.closest(".slide")) return;
+    if (e.target.closest(".lock, .seek")) return;
+    if (e.target.closest(".hit")) return toggle();
     const r = stage.getBoundingClientRect(), f = (e.clientX - r.left) / r.width;
     if (f < .08) go(-1); else if (f > .92) go(1);
   });
