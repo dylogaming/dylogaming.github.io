@@ -64,21 +64,24 @@
   .ctl.paused:not(.still) .hit svg { opacity:1; }
   .stage.drag .hit { cursor:grabbing; }
   .ctl::after { content:""; position:absolute; inset:auto 0 0; height:72px; background:linear-gradient(transparent, rgba(9,9,12,.65)); pointer-events:none; opacity:0; transition:opacity .2s; }
-  .lock { position:absolute; right:12px; top:12px; width:44px; height:44px; display:grid; place-items:center; opacity:0; transition:opacity .2s, transform .15s; }
+  .lock, .sound { position:absolute; right:12px; top:12px; width:44px; height:44px; display:grid; place-items:center; opacity:0; transition:opacity .2s, transform .15s; }
+  .sound { right:56px; }
   .lock[aria-pressed=true] rect { fill:currentColor; }
-  .lock:active { transform:scale(.92); }
-  .lock svg { width:24px; height:24px; filter:drop-shadow(0 1px 5px rgba(0,0,0,.9)); fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
+  .lock:active, .sound:active { transform:scale(.92); }
+  .lock svg, .sound svg { width:24px; height:24px; filter:drop-shadow(0 1px 5px rgba(0,0,0,.9)); fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
   .lock .shut, .lock[aria-pressed=true] .open { display:none; }
   .lock[aria-pressed=true] .shut { display:inline; }
+  .sound .on, .sound[aria-pressed=true] .off { display:none; }
+  .sound[aria-pressed=true] .on { display:inline; }
   .seek { --p:0; position:absolute; left:16px; bottom:4px; z-index:1; width:calc(100% - 32px); height:28px; margin:0; -webkit-appearance:none; appearance:none; background:none;
           cursor:pointer; touch-action:none; opacity:0; transition:opacity .2s; }
   .seek::-webkit-slider-runnable-track { height:6px; border-radius:3px; background:linear-gradient(90deg, var(--accent) calc(var(--p) * 100%), rgba(255,255,255,.35) 0); }
   .seek::-moz-range-track { height:6px; border-radius:3px; background:linear-gradient(90deg, var(--accent) calc(var(--p) * 100%), rgba(255,255,255,.35) 0); }
   .seek::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; margin-top:-4px; border-radius:50%; background:#fff; }
   .seek::-moz-range-thumb { width:14px; height:14px; border:0; border-radius:50%; background:#fff; }
-  .ctl:hover .seek, .ctl:hover .lock, .ctl:hover::after, .ctl.paused .seek, .ctl.paused::after, .seek:focus-visible, .lock:focus-visible, .lock[aria-pressed=true] { opacity:1; }
-  @media (hover:none) { .seek, .lock, .ctl::after { opacity:1; } }
-  .ctl.still .seek, .ctl.still::after { display:none; }
+  .ctl:hover .seek, .ctl:hover .lock, .ctl:hover .sound, .ctl:hover::after, .ctl.paused .seek, .ctl.paused::after, .seek:focus-visible, .lock:focus-visible, .sound:focus-visible, .lock[aria-pressed=true], .sound[aria-pressed=true] { opacity:1; }
+  @media (hover:none) { .seek, .lock, .sound, .ctl::after { opacity:1; } }
+  .ctl.still .seek, .ctl.still .sound, .ctl.still::after { display:none; }
   .stage.drag .slide, .slide.jump { transition:none; }
   .bar { display:flex; align-items:center; justify-content:center; gap:12px; margin-top:16px; }
   .now { width:280px; text-align:center; font-size:17px; font-weight:600; line-height:44px; white-space:nowrap; }
@@ -167,6 +170,7 @@
 {{REEL}}
           <div class="ctl">
             <button class="hit" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
+            <button class="sound" type="button" aria-label="Sound" title="Sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor" stroke-linejoin="round"/><path class="off" d="M16 9.500l5 5m0-5l-5 5"/><path class="on" d="M15.500 9a4.200 4.200 0 010 6M18.300 6.500a7.800 7.800 0 010 11"/></svg></button>
             <button class="lock" type="button" aria-label="Lock" title="Lock" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path class="open" d="M8 11V7.500a4 4 0 017.600-1.700"/><path class="shut" d="M8 11V7.500a4 4 0 018 0V11"/></svg></button>
             <input class="seek" type="range" min="0" max="1" step="any" value="0" aria-label="Seek">
           </div>
@@ -242,7 +246,7 @@
   const reel = document.querySelector(".reel"), stage = reel.querySelector(".stage"), now = reel.querySelector(".now");
   const slides = [...stage.querySelectorAll(".slide")], dots = [...reel.querySelectorAll(".dots button")], n = slides.length;
   const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
-  const ctl = stage.querySelector(".ctl"), hit = ctl.querySelector(".hit"), lock = ctl.querySelector(".lock"), seek = ctl.querySelector(".seek");
+  const ctl = stage.querySelector(".ctl"), hit = ctl.querySelector(".hit"), lock = ctl.querySelector(".lock"), sound = ctl.querySelector(".sound"), seek = ctl.querySelector(".seek");
   let at = 0, held = false, seen = false, timer = 0, paused = calm, locked = false, scrub = false, frame = 0;
   const stay = () => held || locked;
   const later = ms => { timer = setTimeout(() => stay() ? later(1000) : go(1), ms); };
@@ -273,7 +277,12 @@
     if (paused || scrub || !seen || document.hidden) return v?.pause();
     if (!v) return later(8000);
     if (!v.src) v.src = v.dataset.src;
-    v.play().catch(e => { if (e.name === "NotAllowedError") later(6000); });
+    v.play().catch(e => {
+      if (e.name !== "NotAllowedError") return;
+      if (v.muted) return later(6000);
+      loud(false);
+      play();
+    });
   }
   function tick() {
     const v = slides[at].v;
@@ -299,6 +308,10 @@
     play();
   }
   const go = by => show(at + by);
+  function loud(on) {
+    sound.setAttribute("aria-pressed", on);
+    slides.forEach(s => { if (s.v) s.v.muted = !on; });
+  }
 
   slides.forEach((s, i) => {
     s.v = s.querySelector("video");
@@ -310,6 +323,7 @@
     locked = !locked;
     lock.setAttribute("aria-pressed", locked);
   });
+  sound.addEventListener("click", () => loud(sound.getAttribute("aria-pressed") !== "true"));
   const toggle = () => { paused = !paused; play(); };
   seek.addEventListener("pointerdown", e => e.stopPropagation());
   seek.addEventListener("input", () => {
@@ -346,7 +360,7 @@
   addEventListener("pointercancel", drop);
   stage.addEventListener("click", e => {
     if (Math.abs(dx) > 6) return e.preventDefault();
-    if (e.target.closest(".lock, .seek")) return;
+    if (e.target.closest(".lock, .sound, .seek")) return;
     if (e.target.closest(".hit")) return toggle();
     const r = stage.getBoundingClientRect(), f = (e.clientX - r.left) / r.width;
     if (f < .08) go(-1); else if (f > .92) go(1);

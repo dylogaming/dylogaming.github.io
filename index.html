@@ -64,21 +64,24 @@
   .ctl.paused:not(.still) .hit svg { opacity:1; }
   .stage.drag .hit { cursor:grabbing; }
   .ctl::after { content:""; position:absolute; inset:auto 0 0; height:72px; background:linear-gradient(transparent, rgba(9,9,12,.65)); pointer-events:none; opacity:0; transition:opacity .2s; }
-  .lock { position:absolute; right:12px; top:12px; width:44px; height:44px; display:grid; place-items:center; opacity:0; transition:opacity .2s, transform .15s; }
+  .lock, .sound { position:absolute; right:12px; top:12px; width:44px; height:44px; display:grid; place-items:center; opacity:0; transition:opacity .2s, transform .15s; }
+  .sound { right:56px; }
   .lock[aria-pressed=true] rect { fill:currentColor; }
-  .lock:active { transform:scale(.92); }
-  .lock svg { width:24px; height:24px; filter:drop-shadow(0 1px 5px rgba(0,0,0,.9)); fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
+  .lock:active, .sound:active { transform:scale(.92); }
+  .lock svg, .sound svg { width:24px; height:24px; filter:drop-shadow(0 1px 5px rgba(0,0,0,.9)); fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
   .lock .shut, .lock[aria-pressed=true] .open { display:none; }
   .lock[aria-pressed=true] .shut { display:inline; }
+  .sound .on, .sound[aria-pressed=true] .off { display:none; }
+  .sound[aria-pressed=true] .on { display:inline; }
   .seek { --p:0; position:absolute; left:16px; bottom:4px; z-index:1; width:calc(100% - 32px); height:28px; margin:0; -webkit-appearance:none; appearance:none; background:none;
           cursor:pointer; touch-action:none; opacity:0; transition:opacity .2s; }
   .seek::-webkit-slider-runnable-track { height:6px; border-radius:3px; background:linear-gradient(90deg, var(--accent) calc(var(--p) * 100%), rgba(255,255,255,.35) 0); }
   .seek::-moz-range-track { height:6px; border-radius:3px; background:linear-gradient(90deg, var(--accent) calc(var(--p) * 100%), rgba(255,255,255,.35) 0); }
   .seek::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; margin-top:-4px; border-radius:50%; background:#fff; }
   .seek::-moz-range-thumb { width:14px; height:14px; border:0; border-radius:50%; background:#fff; }
-  .ctl:hover .seek, .ctl:hover .lock, .ctl:hover::after, .ctl.paused .seek, .ctl.paused::after, .seek:focus-visible, .lock:focus-visible, .lock[aria-pressed=true] { opacity:1; }
-  @media (hover:none) { .seek, .lock, .ctl::after { opacity:1; } }
-  .ctl.still .seek, .ctl.still::after { display:none; }
+  .ctl:hover .seek, .ctl:hover .lock, .ctl:hover .sound, .ctl:hover::after, .ctl.paused .seek, .ctl.paused::after, .seek:focus-visible, .lock:focus-visible, .sound:focus-visible, .lock[aria-pressed=true], .sound[aria-pressed=true] { opacity:1; }
+  @media (hover:none) { .seek, .lock, .sound, .ctl::after { opacity:1; } }
+  .ctl.still .seek, .ctl.still .sound, .ctl.still::after { display:none; }
   .stage.drag .slide, .slide.jump { transition:none; }
   .bar { display:flex; align-items:center; justify-content:center; gap:12px; margin-top:16px; }
   .now { width:280px; text-align:center; font-size:17px; font-weight:600; line-height:44px; white-space:nowrap; }
@@ -166,21 +169,22 @@
             </div>
             <svg class="ue" viewBox="0 0 24 24"><path d="M12 0a12 12 0 1012 12A12 12 0 0012 0zm0 23.52A11.52 11.52 0 1123.52 12 11.52 11.52 0 0112 23.52zm7.13-9.791c-.206.997-1.126 3.557-4.06 4.942l-1.179-1.325-1.988 2a7.338 7.338 0 01-5.804-2.978 2.859 2.859 0 00.65.123c.326.006.678-.114.678-.66v-5.394a.89.89 0 00-1.116-.89c-.92.212-1.656 2.509-1.656 2.509a7.304 7.304 0 012.528-5.597 7.408 7.408 0 013.73-1.721c-1.006.573-1.57 1.507-1.57 2.290 0 1.262.76 1.109.984.923v7.28a1.157 1.157 0 00.148.256 1.075 1.075 0 00.88.445c.76 0 1.747-.868 1.747-.868V9.172c0-.6-.452-1.324-.905-1.572 0 0 .838-.149 1.484.346a5.537 5.537 0 01.387-.425c1.508-1.48 2.929-1.902 4.112-2.112 0 0-2.151 1.69-2.151 3.960 0 1.687.043 5.801.043 5.801.799.771 1.986-.342 3.059-1.441Z"/></svg>
           </div>
-          <div class="slide" data-href="https://www.fab.com/listings/a754fbb8-437a-42df-8ce7-177990b54237" data-name="Level Decorator" style="--d:1;--s:.88;--o:0;--z:8"><video muted playsinline preload="none" data-poster="assets/trailers/a754fbb8.webp?v=48b18cf8" data-src="assets/trailers/a754fbb8.mp4?v=3569c61b"></video></div>
-          <div class="slide" data-href="https://www.fab.com/listings/0345fb46-5b68-4645-8034-1a2ec600895b" data-name="Animation Previewer" style="--d:2;--s:.88;--o:0;--z:7"><video muted playsinline preload="none" data-poster="assets/trailers/0345fb46.webp?v=c215c27f" data-src="assets/trailers/0345fb46.mp4?v=572600a6"></video></div>
-          <div class="slide" data-href="https://www.fab.com/listings/37a7d599-4248-4491-9b0e-429e6875c1fc" data-name="DYLO TTS" style="--d:3;--s:.88;--o:0;--z:6"><video muted playsinline preload="none" data-poster="assets/trailers/37a7d599.webp?v=3da01dce" data-src="assets/trailers/37a7d599.mp4?v=fe03be20"></video></div>
-          <div class="slide" data-href="https://www.fab.com/listings/9903cb7f-5291-437e-b663-99e533d6a27f" data-name="Footstep Sound Component" style="--d:4;--s:.88;--o:0;--z:5"><video muted playsinline preload="none" data-poster="assets/trailers/9903cb7f.webp?v=f6e20579" data-src="assets/trailers/9903cb7f.mp4?v=e22d4a7b"></video></div>
-          <div class="slide" data-href="https://www.fab.com/listings/b2a083c1-59c3-49df-8ee8-f56d72fdb004" data-name="Combat Component" style="--d:5;--s:.88;--o:0;--z:4"><video muted playsinline preload="none" data-poster="assets/trailers/b2a083c1.webp?v=e422970f" data-src="assets/trailers/b2a083c1.mp4?v=ca35bda5"></video></div>
-          <div class="slide" data-href="https://www.fab.com/listings/340335dd-aece-4e31-bc5d-8736a5fc4c3f" data-name="Dialogue Component" style="--d:6;--s:.88;--o:0;--z:3"><video muted playsinline preload="none" data-poster="assets/trailers/340335dd.webp?v=c6f7d2e0" data-src="assets/trailers/340335dd.mp4?v=42935be2"></video></div>
-          <div class="slide" data-href="https://www.fab.com/listings/ee988eeb-5cc7-41e4-8c86-a8db1ac7bb1f" data-name="Animation Editor" style="--d:7;--s:.88;--o:0;--z:2"><video muted playsinline preload="none" data-poster="assets/trailers/ee988eeb.webp?v=91e84464" data-src="assets/trailers/ee988eeb.mp4?v=4329b104"></video></div>
-          <div class="slide" data-href="https://www.fab.com/listings/e6b4ed95-32d1-40ca-9228-f5e974c46854" data-name="Level Designer" style="--d:8;--s:.88;--o:0;--z:1"><video muted playsinline preload="none" data-poster="assets/trailers/e6b4ed95.webp?v=e1600f1f" data-src="assets/trailers/e6b4ed95.mp4?v=72bb0054"></video></div>
-          <div class="slide" data-href="https://www.fab.com/listings/0d1d783c-811f-41bf-91c2-d309137cbd04" data-name="The Immersive Template" style="--d:9;--s:.88;--o:0;--z:1"><video muted playsinline preload="none" data-poster="assets/trailers/0d1d783c.webp?v=c5d13e07" data-src="assets/trailers/0d1d783c.mp4?v=7c2acb57"></video></div>
-          <div class="slide" data-href="https://www.fab.com/listings/fee35669-ade2-43d6-b74c-f8df09691d23" data-name="HUD Component" style="--d:10;--s:.88;--o:0;--z:1"><video muted playsinline preload="none" data-poster="assets/trailers/fee35669.webp?v=85b54914" data-src="assets/trailers/fee35669.mp4?v=cc96d697"></video></div>
-          <div class="slide" data-href="https://www.fab.com/listings/3557d032-b313-4bcc-b4af-eea70710c461" data-name="Particle Previewer" style="--d:11;--s:.88;--o:0;--z:1"><video muted playsinline preload="none" data-poster="assets/trailers/3557d032.webp?v=c03a3119" data-src="assets/trailers/3557d032.mp4?v=164b4d1c"></video></div>
-          <div class="slide" data-href="https://www.fab.com/listings/aaec1767-3cbe-44bb-a2bc-348f9799b74d" data-name="Dialogue Component Editor" style="--d:12;--s:.88;--o:0;--z:1"><video muted playsinline preload="none" data-poster="assets/trailers/aaec1767.webp?v=3f420aad" data-src="assets/trailers/aaec1767.mp4?v=07fc07bf"></video></div>
-          <div class="slide" data-href="https://www.fab.com/listings/a3628c71-e1a9-4837-9077-0b1ac576f0e9" data-name="AI Behavior Toolkit Helper" style="--d:13;--s:.88;--o:0;--z:1"><video muted playsinline preload="none" data-poster="assets/trailers/a3628c71.webp?v=8999ecc1" data-src="assets/trailers/a3628c71.mp4?v=057847f1"></video></div>
+          <div class="slide" data-href="https://www.fab.com/listings/a754fbb8-437a-42df-8ce7-177990b54237" data-name="Level Decorator" style="--d:1;--s:.88;--o:0;--z:8"><video muted playsinline preload="none" data-poster="assets/trailers/a754fbb8.webp?v=48b18cf8" data-src="assets/trailers/a754fbb8.mp4?v=1097b2d1"></video></div>
+          <div class="slide" data-href="https://www.fab.com/listings/0345fb46-5b68-4645-8034-1a2ec600895b" data-name="Animation Previewer" style="--d:2;--s:.88;--o:0;--z:7"><video muted playsinline preload="none" data-poster="assets/trailers/0345fb46.webp?v=c215c27f" data-src="assets/trailers/0345fb46.mp4?v=5be3dd8c"></video></div>
+          <div class="slide" data-href="https://www.fab.com/listings/37a7d599-4248-4491-9b0e-429e6875c1fc" data-name="DYLO TTS" style="--d:3;--s:.88;--o:0;--z:6"><video muted playsinline preload="none" data-poster="assets/trailers/37a7d599.webp?v=3da01dce" data-src="assets/trailers/37a7d599.mp4?v=ba3d0ecc"></video></div>
+          <div class="slide" data-href="https://www.fab.com/listings/9903cb7f-5291-437e-b663-99e533d6a27f" data-name="Footstep Sound Component" style="--d:4;--s:.88;--o:0;--z:5"><video muted playsinline preload="none" data-poster="assets/trailers/9903cb7f.webp?v=f6e20579" data-src="assets/trailers/9903cb7f.mp4?v=8614de3b"></video></div>
+          <div class="slide" data-href="https://www.fab.com/listings/b2a083c1-59c3-49df-8ee8-f56d72fdb004" data-name="Combat Component" style="--d:5;--s:.88;--o:0;--z:4"><video muted playsinline preload="none" data-poster="assets/trailers/b2a083c1.webp?v=e422970f" data-src="assets/trailers/b2a083c1.mp4?v=90cc686f"></video></div>
+          <div class="slide" data-href="https://www.fab.com/listings/340335dd-aece-4e31-bc5d-8736a5fc4c3f" data-name="Dialogue Component" style="--d:6;--s:.88;--o:0;--z:3"><video muted playsinline preload="none" data-poster="assets/trailers/340335dd.webp?v=c6f7d2e0" data-src="assets/trailers/340335dd.mp4?v=2f49a87f"></video></div>
+          <div class="slide" data-href="https://www.fab.com/listings/ee988eeb-5cc7-41e4-8c86-a8db1ac7bb1f" data-name="Animation Editor" style="--d:7;--s:.88;--o:0;--z:2"><video muted playsinline preload="none" data-poster="assets/trailers/ee988eeb.webp?v=91e84464" data-src="assets/trailers/ee988eeb.mp4?v=4618aed0"></video></div>
+          <div class="slide" data-href="https://www.fab.com/listings/e6b4ed95-32d1-40ca-9228-f5e974c46854" data-name="Level Designer" style="--d:8;--s:.88;--o:0;--z:1"><video muted playsinline preload="none" data-poster="assets/trailers/e6b4ed95.webp?v=e1600f1f" data-src="assets/trailers/e6b4ed95.mp4?v=eac64a89"></video></div>
+          <div class="slide" data-href="https://www.fab.com/listings/0d1d783c-811f-41bf-91c2-d309137cbd04" data-name="The Immersive Template" style="--d:9;--s:.88;--o:0;--z:1"><video muted playsinline preload="none" data-poster="assets/trailers/0d1d783c.webp?v=c5d13e07" data-src="assets/trailers/0d1d783c.mp4?v=bb546586"></video></div>
+          <div class="slide" data-href="https://www.fab.com/listings/fee35669-ade2-43d6-b74c-f8df09691d23" data-name="HUD Component" style="--d:10;--s:.88;--o:0;--z:1"><video muted playsinline preload="none" data-poster="assets/trailers/fee35669.webp?v=85b54914" data-src="assets/trailers/fee35669.mp4?v=42451763"></video></div>
+          <div class="slide" data-href="https://www.fab.com/listings/3557d032-b313-4bcc-b4af-eea70710c461" data-name="Particle Previewer" style="--d:11;--s:.88;--o:0;--z:1"><video muted playsinline preload="none" data-poster="assets/trailers/3557d032.webp?v=c03a3119" data-src="assets/trailers/3557d032.mp4?v=8752a315"></video></div>
+          <div class="slide" data-href="https://www.fab.com/listings/aaec1767-3cbe-44bb-a2bc-348f9799b74d" data-name="Dialogue Component Editor" style="--d:12;--s:.88;--o:0;--z:1"><video muted playsinline preload="none" data-poster="assets/trailers/aaec1767.webp?v=3f420aad" data-src="assets/trailers/aaec1767.mp4?v=3715c7f1"></video></div>
+          <div class="slide" data-href="https://www.fab.com/listings/a3628c71-e1a9-4837-9077-0b1ac576f0e9" data-name="AI Behavior Toolkit Helper" style="--d:13;--s:.88;--o:0;--z:1"><video muted playsinline preload="none" data-poster="assets/trailers/a3628c71.webp?v=8999ecc1" data-src="assets/trailers/a3628c71.mp4?v=1cb5c355"></video></div>
           <div class="ctl">
             <button class="hit" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
+            <button class="sound" type="button" aria-label="Sound" title="Sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor" stroke-linejoin="round"/><path class="off" d="M16 9.500l5 5m0-5l-5 5"/><path class="on" d="M15.500 9a4.200 4.200 0 010 6M18.300 6.500a7.800 7.800 0 010 11"/></svg></button>
             <button class="lock" type="button" aria-label="Lock" title="Lock" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path class="open" d="M8 11V7.500a4 4 0 017.600-1.700"/><path class="shut" d="M8 11V7.500a4 4 0 018 0V11"/></svg></button>
             <input class="seek" type="range" min="0" max="1" step="any" value="0" aria-label="Seek">
           </div>
@@ -348,7 +352,7 @@
   const reel = document.querySelector(".reel"), stage = reel.querySelector(".stage"), now = reel.querySelector(".now");
   const slides = [...stage.querySelectorAll(".slide")], dots = [...reel.querySelectorAll(".dots button")], n = slides.length;
   const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
-  const ctl = stage.querySelector(".ctl"), hit = ctl.querySelector(".hit"), lock = ctl.querySelector(".lock"), seek = ctl.querySelector(".seek");
+  const ctl = stage.querySelector(".ctl"), hit = ctl.querySelector(".hit"), lock = ctl.querySelector(".lock"), sound = ctl.querySelector(".sound"), seek = ctl.querySelector(".seek");
   let at = 0, held = false, seen = false, timer = 0, paused = calm, locked = false, scrub = false, frame = 0;
   const stay = () => held || locked;
   const later = ms => { timer = setTimeout(() => stay() ? later(1000) : go(1), ms); };
@@ -379,7 +383,12 @@
     if (paused || scrub || !seen || document.hidden) return v?.pause();
     if (!v) return later(8000);
     if (!v.src) v.src = v.dataset.src;
-    v.play().catch(e => { if (e.name === "NotAllowedError") later(6000); });
+    v.play().catch(e => {
+      if (e.name !== "NotAllowedError") return;
+      if (v.muted) return later(6000);
+      loud(false);
+      play();
+    });
   }
   function tick() {
     const v = slides[at].v;
@@ -405,6 +414,10 @@
     play();
   }
   const go = by => show(at + by);
+  function loud(on) {
+    sound.setAttribute("aria-pressed", on);
+    slides.forEach(s => { if (s.v) s.v.muted = !on; });
+  }
 
   slides.forEach((s, i) => {
     s.v = s.querySelector("video");
@@ -416,6 +429,7 @@
     locked = !locked;
     lock.setAttribute("aria-pressed", locked);
   });
+  sound.addEventListener("click", () => loud(sound.getAttribute("aria-pressed") !== "true"));
   const toggle = () => { paused = !paused; play(); };
   seek.addEventListener("pointerdown", e => e.stopPropagation());
   seek.addEventListener("input", () => {
@@ -452,7 +466,7 @@
   addEventListener("pointercancel", drop);
   stage.addEventListener("click", e => {
     if (Math.abs(dx) > 6) return e.preventDefault();
-    if (e.target.closest(".lock, .seek")) return;
+    if (e.target.closest(".lock, .sound, .seek")) return;
     if (e.target.closest(".hit")) return toggle();
     const r = stage.getBoundingClientRect(), f = (e.clientX - r.left) / r.width;
     if (f < .08) go(-1); else if (f > .92) go(1);
